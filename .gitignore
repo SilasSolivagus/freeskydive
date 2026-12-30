@@ -1,0 +1,31 @@
+# OS / Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+audio-daemon/.venv/
+
+# Node
+node_modules/
+npm-debug.log*
+orchestrator/node_modules/
+
+# Swift build artifacts
+native-mac/bin/
+native-mac/.build/
+*.dSYM/
+
+# Runtime caches & temporary outputs
+*.wav
+*.jpg
+*.png
+duplex.json
+.env
+.env.local
