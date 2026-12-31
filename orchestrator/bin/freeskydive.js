@@ -1,13 +1,37 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process'
-import { accessSync, constants, existsSync } from 'node:fs'
+import { accessSync, constants, existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { once } from 'node:events'
+import { createInterface } from 'node:readline'
 import { setTimeout as delay } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
 import { FreeSkydiveOrchestrator, nativePath } from '../src/orchestrator.js'
 import { BarehandsBridge } from '../src/barehands-bridge.js'
 import { serveMcp } from '../src/mcp-server.js'
 
+function loadLocalConfig() {
+  const path = join(homedir(), '.config', 'freeskydive', 'config.json')
+  if (!existsSync(path)) return
+  try {
+    const cfg = JSON.parse(readFileSync(path, 'utf8'))
+    const map = {
+      apiBase: 'FREESKYDIVE_API_BASE',
+      apiKey: 'FREESKYDIVE_API_KEY',
+      model: 'FREESKYDIVE_MODEL',
+      coordMode: 'FREESKYDIVE_COORD_MODE',
+      privacyApps: 'FREESKYDIVE_PRIVACY_APPS'
+    }
+    for (const [k, envKey] of Object.entries(map)) {
+      if (!process.env[envKey] && cfg[k]) {
+        process.env[envKey] = Array.isArray(cfg[k]) ? cfg[k].join(',') : String(cfg[k])
+      }
+    }
+  } catch {}
+}
+
+loadLocalConfig()
 const [command, ...args] = process.argv.slice(2)
 const print = data => console.log(JSON.stringify(data))
 
@@ -48,6 +72,13 @@ async function benchmark(session) {
 
 async function main() {
   if (command === 'doctor') return doctor()
+  if (command === 'app') {
+    const appPath = fileURLToPath(new URL('../../dist/FreeSkydive.app', import.meta.url))
+    if (!existsSync(appPath)) throw new Error('FreeSkydive.app not built yet. Run ./scripts/package-app.sh first.')
+    const res = spawnSync('open', [appPath], { stdio: 'inherit' })
+    if (res.status !== 0) process.exitCode = res.status ?? 1
+    return
+  }
   const session = new FreeSkydiveOrchestrator({ mock: command === 'benchmark' || args.includes('--mock') })
   session.on('fault', err => console.error(err.message))
   try {
@@ -60,10 +91,35 @@ async function main() {
           if (!args[index + 1]) throw new Error('Missing --barehands-dir path')
           new BarehandsBridge(args[index + 1]).attach(session)
         }
-        session.on('event', args.includes('--headless') ? print : msg => console.error(msg))
+        const emitLine = args.includes('--headless') ? print : msg => console.error(msg)
+        session.on('event', emitLine)
         await session.start()
+        const done = Promise.withResolvers()
+        if (args.includes('--control')) {
+          const rl = createInterface({ input: process.stdin })
+          rl.on('line', async line => {
+            const trimmed = line.trim()
+            if (!trimmed) return
+            let msg
+            try { msg = JSON.parse(trimmed) } catch { return }
+            try {
+              switch (msg.cmd) {
+                case 'set_mic_muted': await session.setMicMuted(msg.muted); break
+                case 'set_mode': session.setMode(msg.mode); break
+                case 'inject_text': session.injectText(msg.text).catch(err => session.emit('fault', err)); break
+                case 'confirm_action': session.resolveConfirmation(msg.approved, 'ui'); break
+                case 'stop': await session.stop(); break
+                case 'clear_annotations': await session.overlay('clear', msg.annotationId ? { annotationId: msg.annotationId } : {}); break
+                case 'status': emitLine({ event: 'session.state', ...session.status(), ts: Date.now() / 1000 }); break
+              }
+            } catch (err) {
+              emitLine({ event: 'control.error', error: err.message, ts: Date.now() / 1000 })
+            }
+          })
+          rl.on('close', () => done.resolve())
+        }
         const keepAlive = setInterval(() => {}, 60000)
-        await Promise.race([once(process, 'SIGINT'), once(process, 'SIGTERM')])
+        await Promise.race([once(process, 'SIGINT'), once(process, 'SIGTERM'), done.promise])
         clearInterval(keepAlive)
         await session.stop()
         return
@@ -89,7 +145,7 @@ async function main() {
         await Promise.all(waits)
         return
       }
-      default: throw new Error('Usage: freeskydive doctor|up|point|box|clear|do|mcp|benchmark')
+      default: throw new Error('Usage: freeskydive doctor|up|app|point|box|clear|do|mcp|benchmark')
     }
   } finally {
     session.close()

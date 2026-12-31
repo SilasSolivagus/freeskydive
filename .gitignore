@@ -20,12 +20,16 @@ orchestrator/node_modules/
 # Swift build artifacts
 native-mac/bin/
 native-mac/.build/
+app-mac/bin/
+dist/
+*.app/
 *.dSYM/
 
 # Runtime caches & temporary outputs
 *.wav
 *.jpg
 *.png
+!assets/**
 duplex.json
 .env
 .env.local

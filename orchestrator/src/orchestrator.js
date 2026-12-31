@@ -147,8 +147,18 @@ export async function httpPlanner({ goal, mode, steps, voice, frame, coordMode, 
   return JSON.parse((await response.json()).choices[0].message.content)
 }
 
+function actionSignature(action = {}) {
+  if (!action || typeof action !== 'object') return ''
+  const q = v => Number.isFinite(v) ? Math.round(v / 24) : ''
+  return JSON.stringify([
+    action.action || '', q(action.x), q(action.y),
+    action.text || '', action.key || '', action.modifiers || []
+  ])
+}
+
 export class FreeSkydiveOrchestrator extends EventEmitter {
   state = 'idle'
+  defaultMode = 'do'
   takeover = false
   micMuted = false
   privacyLocked = false
@@ -202,8 +212,29 @@ export class FreeSkydiveOrchestrator extends EventEmitter {
       coordMode: this.coordMode,
       annotations: this.activeAnnotations,
       confirming: Boolean(this.pendingConfirmation),
-      mode: this.activeTask?.mode
+      mode: this.activeTask?.mode ?? this.defaultMode,
+      defaultMode: this.defaultMode
     }
+  }
+
+  setMode(mode) {
+    if (mode !== 'do' && mode !== 'show') throw new Error('Invalid mode')
+    this.defaultMode = mode
+    this.publish('session.state', this.status())
+    return this.status()
+  }
+
+  async setMicMuted(muted) {
+    this.micMuted = Boolean(muted)
+    await this.audio.request('set_mic_muted', { muted: this.micMuted })
+    this.publish('session.state', this.status())
+    return this.status()
+  }
+
+  injectText(text) {
+    const cleaned = String(text || '').trim()
+    if (!cleaned) return Promise.resolve()
+    return this.handleEvent({ event: 'transcript.final', itemId: 't' + ++this.sequence, text: cleaned })
   }
 
   transition(state) {
@@ -321,7 +352,7 @@ export class FreeSkydiveOrchestrator extends EventEmitter {
           this.liveVoiceQueue.push(cleanedText)
           return this.transition('thinking')
         }
-        return this.run(cleanedText, { mode: task?.mode, itemId: msg.itemId })
+        return this.run(cleanedText, { mode: task?.mode ?? this.defaultMode, itemId: msg.itemId })
       }
     }
   }
@@ -466,7 +497,7 @@ export class FreeSkydiveOrchestrator extends EventEmitter {
     return pending
   }
 
-  async run(goal, { mode = 'do', itemId } = {}) {
+  async run(goal, { mode = this.defaultMode, itemId } = {}) {
     const hot = this.hotFrame
     this.hotFrame = null
     const steps = [...(this.activeTask?.steps ?? [])]
@@ -475,6 +506,7 @@ export class FreeSkydiveOrchestrator extends EventEmitter {
     this.epoch++
     const task = this.activeTask = { goal, mode, steps, voice: [], history: [], controller: new AbortController() }
     const { signal } = task.controller
+    const recentSigs = []
     this.transition('thinking')
     try {
       if (stopping) await stopping
@@ -537,6 +569,16 @@ export class FreeSkydiveOrchestrator extends EventEmitter {
             task.history.push({ role: 'assistant', content: JSON.stringify(plan) })
             if (task.history.length > 16) task.history.splice(0, task.history.length - 16)
             frame = null
+            if (mode !== 'show' && !['annotate_point', 'annotate_box', 'clear_annotations'].includes(action)) {
+              const sig = actionSignature(plan.action)
+              recentSigs.push(sig)
+              if (recentSigs.length > 3) recentSigs.shift()
+              if (recentSigs.length === 3 && sig && recentSigs[0] === recentSigs[1] && recentSigs[1] === recentSigs[2]) {
+                this.publish('loop.detected', { signature: sig, action: plan.action })
+                await this.speak('连续操作未见变化，已暂停等待指示。').catch(() => {})
+                return { steps, text: plan.say, loopStopped: true }
+              }
+            }
           }
         }
         if (plan.done && this.liveVoiceQueue.length) this.publish('defer_done_for_voice')

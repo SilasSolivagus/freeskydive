@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+  <defs>
+    <pattern id="pgrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.035"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#71717A"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF8142"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="360" rx="14" fill="#0B0B0D"/>
+  <rect width="1200" height="360" rx="14" fill="url(#pgrid)"/>
+  <rect x="0.5" y="0.5" width="1199" height="359" rx="13.5" fill="none" stroke="#27272A" stroke-width="1"/>
+
+  <text x="40" y="42" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="18" font-weight="700">FreeSkydive 轻量化多进程全双工架构（NDJSON 进程间通信）</text>
+  <text x="40" y="64" fill="#A1A1AA" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">零重型第三方依赖，进程职责严格隔离，亚毫秒级标准输入输出 JSON 通信。</text>
+
+  <!-- Box 1 -->
+  <g transform="translate(40, 96)">
+    <rect width="240" height="224" rx="12" fill="#131318" stroke="#3F3F46" stroke-width="1.2"/>
+    <rect x="16" y="16" width="84" height="22" rx="6" fill="#27272A"/>
+    <text x="58" y="31" text-anchor="middle" fill="#38BDF8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="700">交互入口层</text>
+    <text x="16" y="62" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="16" font-weight="700">桌面端 · CLI · MCP</text>
+    <text x="16" y="90" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• FreeSkydive.app 菜单栏驻留</text>
+    <text x="16" y="114" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 截屏隐身超紧凑悬浮胶囊</text>
+    <text x="16" y="138" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 全局快捷键（⌥空格 / ⌃⌥空格）</text>
+    <text x="16" y="162" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 9 工具标准 stdio MCP 服务</text>
+    <text x="16" y="186" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• Barehands 全息光环/波形桥接</text>
+    <text x="16" y="208" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">app-mac/ (Swift 6)</text>
+  </g>
+
+  <line x1="286" y1="196" x2="344" y2="196" stroke="#FF8142" stroke-width="1.8" marker-end="url(#arrowOrange)" marker-start="url(#arrowOrange)"/>
+  <text x="315" y="184" text-anchor="middle" fill="#FF8142" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600">NDJSON</text>
+
+  <!-- Box 2 -->
+  <g transform="translate(350, 96)">
+    <rect width="276" height="224" rx="12" fill="#171312" stroke="#FF6B2C" stroke-width="1.5"/>
+    <rect x="16" y="16" width="106" height="22" rx="6" fill="#2A1812"/>
+    <text x="69" y="31" text-anchor="middle" fill="#FF8142" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="11" font-weight="700">双工编排中枢</text>
+    <text x="16" y="62" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="16" font-weight="700">Orchestrator (P50 0.06ms)</text>
+    <text x="16" y="90" fill="#E4E4E7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 开口 140ms 推测式预采屏</text>
+    <text x="16" y="114" fill="#E4E4E7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• Soft Barge-in 三级并发语义路由</text>
+    <text x="16" y="138" fill="#E4E4E7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 自动原图像素 / 千分比双坐标系</text>
+    <text x="16" y="162" fill="#E4E4E7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 高危动作语音+按钮双通道确认刹车</text>
+    <text x="16" y="186" fill="#E4E4E7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">• 连续 3 步重复动作防死循环刹车</text>
+    <text x="16" y="208" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">orchestrator/ (Node 22 · 零依赖)</text>
+  </g>
+
+  <path d="M 632 154 L 692 154" fill="none" stroke="#71717A" stroke-width="1.6" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <path d="M 632 262 L 692 262" fill="none" stroke="#71717A" stroke-width="1.6" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+  <!-- Box 3a -->
+  <g transform="translate(698, 96)">
+    <rect width="462" height="106" rx="12" fill="#131318" stroke="#3F3F46" stroke-width="1.2"/>
+    <rect x="16" y="14" width="96" height="20" rx="5" fill="#27272A"/>
+    <text x="64" y="28" text-anchor="middle" fill="#F59E0B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" font-weight="700">原生视觉手脚</text>
+    <text x="124" y="29" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14.5" font-weight="700">Swift 6 高清采帧与隐私防火墙</text>
+    <text x="16" y="54" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">• 14px 对齐采帧 + 上次落点红十字标定 + 纯内存 5 帧起音时间轴</text>
+    <text x="16" y="74" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">• FSKD 硬件指纹（动鼠标/按 Esc &lt;1ms 抢占）+ 多编号 Show-Me 标注</text>
+    <text x="16" y="94" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">• 锁屏/密码软件自动闭眼清缓存 + 微信/飞书零 AX 1:1 视觉光标门控</text>
+  </g>
+
+  <!-- Box 3b -->
+  <g transform="translate(698, 214)">
+    <rect width="462" height="106" rx="12" fill="#131318" stroke="#3F3F46" stroke-width="1.2"/>
+    <rect x="16" y="14" width="96" height="20" rx="5" fill="#27272A"/>
+    <text x="64" y="28" text-anchor="middle" fill="#22C55E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="10.5" font-weight="700">本地语音引擎</text>
+    <text x="124" y="29" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="14.5" font-weight="700">Python 3.12 离线语音与三层回声消除</text>
+    <text x="16" y="54" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">• macOS 硬件语音处理 + PBFDAF 自适应回声消除（ERLE 86.8 dB）</text>
+    <text x="16" y="74" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">• 空闲敲击键盘 1.25s 防误触静音门控（不打断已开口人声）+ 锁屏静音</text>
+    <text x="16" y="94" fill="#D4D4D8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12">• 本地 SenseVoiceSmall 极速中文识别 + 可随时打断分句语音播报</text>
+  </g>
+</svg>

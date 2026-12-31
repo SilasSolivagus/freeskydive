@@ -376,3 +376,38 @@ test('temporal speech reference attaches timeline_snapshot frames on first step'
   assert.equal(receivedTimeline.length, 1)
   assert.equal(receivedTimeline[0].jpegBase64, 'AA==')
 })
+
+test('repeat-action loop brake stops after 3 identical actions', async () => {
+  const { session } = setup(() => ({ action: { action: 'click', x: 300, y: 400 } }))
+  const looped = once(session, 'loop.detected')
+  const res = await session.run('点不开的按钮')
+  assert.equal(res.loopStopped, true)
+  assert.equal(res.steps.length, 3)
+  await looped
+})
+
+test('injectText and control-channel commands drive mode, mute and barge-in', async () => {
+  const { session, calls } = setup(() => ({ say: '收到', done: true }))
+  await session.setMicMuted(true)
+  assert.equal(session.micMuted, true)
+  assert.deepEqual(calls.at(-1), ['set_mic_muted', { muted: true }])
+  session.setMode('show')
+  assert.equal(session.defaultMode, 'show')
+  const res = await session.injectText('指一下搜索框')
+  assert.equal(res.text, '收到')
+})
+
+test('CLI up --headless --control --mock handles stdin NDJSON commands cleanly', () => {
+  const input = [
+    JSON.stringify({ cmd: 'set_mic_muted', muted: true }),
+    JSON.stringify({ cmd: 'set_mode', mode: 'show' }),
+    JSON.stringify({ cmd: 'status' })
+  ].join('\n') + '\n'
+  const result = spawnSync(process.execPath, [
+    fileURLToPath(new URL('../bin/freeskydive.js', import.meta.url)),
+    'up', '--headless', '--control', '--mock'
+  ], { input, encoding: 'utf8', timeout: 5000 })
+  assert.equal(result.status, 0, result.stderr)
+  const events = result.stdout.trim().split('\n').map(l => JSON.parse(l))
+  assert.ok(events.some(e => e.event === 'session.state' && e.micMuted === true && e.mode === 'show'))
+})
