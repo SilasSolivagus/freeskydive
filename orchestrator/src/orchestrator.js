@@ -1,5 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { spawn } from 'node:child_process'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { classifyBargeIn, stripEchoPrefix } from './router.js'
@@ -71,9 +73,13 @@ export class Peer extends EventEmitter {
 
 function daemon(kind) {
   const opts = { stdio: ['pipe', 'pipe', 'inherit'] }
-  return new Peer(() => kind === 'native' ? spawn(nativePath, [], opts) :
-    spawn('uv', ['run', 'python', process.env.FREESKYDIVE_AUDIO_ENTRY || 'daemon.py'],
-      { ...opts, cwd: audioDir }))
+  if (kind === 'native') return new Peer(() => spawn(nativePath, [], opts))
+  const env = { ...process.env }
+  if (!env.UV_PROJECT_ENVIRONMENT && audioDir.includes('.app/Contents/')) {
+    env.UV_PROJECT_ENVIRONMENT = join(homedir(), '.cache', 'freeskydive', 'audio-venv')
+  }
+  return new Peer(() => spawn('uv', ['run', 'python', env.FREESKYDIVE_AUDIO_ENTRY || 'daemon.py'],
+    { ...opts, cwd: audioDir, env }))
 }
 
 export function mockPeer() {

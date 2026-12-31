@@ -22,9 +22,14 @@ chmod +x "$APP/Contents/Resources/engine/native-mac/bin/freeskydive-native"
 
 rsync -a --exclude node_modules "$ROOT/orchestrator/" "$APP/Contents/Resources/engine/orchestrator/"
 rsync -a --exclude .venv --exclude __pycache__ --exclude '*.pyc' "$ROOT/audio-daemon/" "$APP/Contents/Resources/engine/audio-daemon/"
-printf '%s\n' "$ROOT" > "$APP/Contents/Resources/engine_root.txt"
+if [[ "${1:-}" == "--dev-link" ]]; then
+  printf '%s\n' "$ROOT" > "$APP/Contents/Resources/engine_root.txt"
+fi
 
-cat > "$APP/Contents/Info.plist" << 'PLIST'
+VERSION="${FREESKYDIVE_VERSION:-0.3.0}"
+VERSION="${VERSION#v}"
+
+cat > "$APP/Contents/Info.plist" << PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -42,7 +47,7 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>0.3.0</string>
+  <string>${VERSION}</string>
   <key>CFBundleVersion</key>
   <string>3</string>
   <key>LSMinimumSystemVersion</key>

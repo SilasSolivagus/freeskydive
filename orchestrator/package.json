@@ -1,5 +1,6 @@
 {
   "name": "freeskydive-orchestrator",
+  "version": "0.3.0",
   "type": "module",
   "bin": { "freeskydive": "./bin/freeskydive.js" },
   "scripts": { "test": "node --test test/*.test.mjs" }

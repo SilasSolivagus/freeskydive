@@ -7,7 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/开源协议-MIT-18181b?style=flat-square&labelColor=0b0b0d&color=ff6b2c" alt="MIT License" /></a>
+  <a href="https://github.com/SilasSolivagus/freeskydive/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/SilasSolivagus/freeskydive/ci.yml?branch=main&style=flat-square&labelColor=0b0b0d&label=CI" alt="CI 状态" /></a>
+  <a href="https://github.com/SilasSolivagus/freeskydive/releases/latest"><img src="https://img.shields.io/github/v/release/SilasSolivagus/freeskydive?style=flat-square&labelColor=0b0b0d&color=ff6b2c&label=正式版" alt="最新版本" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/开源协议-MIT-18181b?style=flat-square&labelColor=0b0b0d" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/系统要求-macOS%2014%2B%20Apple%20Silicon-18181b?style=flat-square&labelColor=0b0b0d" alt="macOS 14+ Apple Silicon" />
   <img src="https://img.shields.io/badge/隐私承诺-本地离线语音%20%C2%B7%20零遥测-18181b?style=flat-square&labelColor=0b0b0d" alt="本地离线语音 · 零遥测" />
   <img src="https://img.shields.io/badge/生态接入-9%20工具标准%20MCP-18181b?style=flat-square&labelColor=0b0b0d" alt="9 工具标准 MCP" />
@@ -32,7 +34,16 @@
 
 ## 30 秒快速上手
 
-### 方式一：发一句话让本机 AI 助手自动安装配置
+### 方式一：直接下载安装包（`.dmg` / `.zip`，免编译）
+
+1. 前往 [**GitHub Releases**](https://github.com/SilasSolivagus/freeskydive/releases/latest) 下载 **`FreeSkydive-v0.3.0-macos-arm64.dmg`**（或 `.zip`），双击打开并将 `FreeSkydive.app` 拖入 `Applications`（需本机已装 Node.js `>= 22` 与 `uv`）。
+2. 由于开源免费应用未购买商业 Apple 开发者证书（采用本地签名），首次打开前在终端执行一行命令放行系统隔离提示：
+
+```sh
+xattr -cr /Applications/FreeSkydive.app && open /Applications/FreeSkydive.app
+```
+
+### 方式二：发一句话让本机 AI 助手自动安装配置
 
 把下面这句话直接发给本机的 Claude Code、Codex、Cursor 或 Antigravity：
 
@@ -40,7 +51,7 @@
 请阅读 docs/INSTALL_AGENT.md，帮我在本机编译安装 https://github.com/SilasSolivagus/freeskydive 并引导完成模型配置与权限自检
 ```
 
-### 方式二：终端三行命令编译打开
+### 方式三：终端三行命令编译打开
 
 ```sh
 git clone https://github.com/SilasSolivagus/freeskydive.git && cd freeskydive
@@ -151,7 +162,7 @@ freeskydive/
 ├── audio-daemon/   # Python 3.12 (uv)：三层 AEC、键盘防误触门控、Silero VAD、SenseVoice STT、TTS
 ├── native-mac/     # Swift 6 原生守护进程：14px 采帧、红十字、隐私黑名单、FSKD 急停、视觉光标、多标注
 ├── orchestrator/   # Node.js 22（零第三方依赖）：Soft Barge-in、双坐标系、安全与防死循环刹车、CLI、MCP
-├── scripts/        # package-app.sh：一键编译并本地签名 dist/FreeSkydive.app
+├── scripts/        # package-app.sh 与 package-release.sh：一键编译应用并生成 DMG / ZIP 安装包
 └── docs/           # PROTOCOL.md（NDJSON 契约）与 INSTALL_AGENT.md（AI 助手一键安装指南）
 ```
 

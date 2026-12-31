@@ -48,9 +48,12 @@ final class EngineBridge: ObservableObject {
     }
 
     private func resolveNodePath() -> String {
+        let home = NSHomeDirectory()
         let candidates = [
             "/opt/homebrew/bin/node",
             "/usr/local/bin/node",
+            "\(home)/.volta/bin/node",
+            "\(home)/.local/bin/node",
             "/usr/bin/node"
         ]
         for path in candidates where FileManager.default.isExecutableFile(atPath: path) {
@@ -100,7 +103,8 @@ final class EngineBridge: ObservableObject {
         proc.arguments = args
 
         var env = ProcessInfo.processInfo.environment
-        let extraPath = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+        let home = NSHomeDirectory()
+        let extraPath = "\(home)/.local/bin:\(home)/.cargo/bin:\(home)/.volta/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
         env["PATH"] = extraPath + ":" + (env["PATH"] ?? "")
         if !config.apiBase.isEmpty { env["FREESKYDIVE_API_BASE"] = config.apiBase }
         if !config.apiKey.isEmpty { env["FREESKYDIVE_API_KEY"] = config.apiKey }

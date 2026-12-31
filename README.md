@@ -7,7 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181b?style=flat-square&labelColor=0b0b0d&color=ff6b2c" alt="MIT License" /></a>
+  <a href="https://github.com/SilasSolivagus/freeskydive/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/SilasSolivagus/freeskydive/ci.yml?branch=main&style=flat-square&labelColor=0b0b0d&label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/SilasSolivagus/freeskydive/releases/latest"><img src="https://img.shields.io/github/v/release/SilasSolivagus/freeskydive?style=flat-square&labelColor=0b0b0d&color=ff6b2c&label=Release" alt="Latest Release" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181b?style=flat-square&labelColor=0b0b0d" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2014%2B%20Apple%20Silicon-18181b?style=flat-square&labelColor=0b0b0d" alt="macOS 14+ Apple Silicon" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Local%20Voice%20%26%20Zero%20Telemetry-18181b?style=flat-square&labelColor=0b0b0d" alt="100% Local Voice & Zero Telemetry" />
   <img src="https://img.shields.io/badge/Ecosystem-9--Tool%20stdio%20MCP-18181b?style=flat-square&labelColor=0b0b0d" alt="9-Tool stdio MCP" />
@@ -32,7 +34,16 @@
 
 ## 30-Second Quickstart
 
-### Option 1: 1-Prompt AI Agent Auto-Install
+### Option 1: Download Prebuilt macOS App (`.dmg` / `.zip`)
+
+1. Download **`FreeSkydive-v0.3.0-macos-arm64.dmg`** (or `.zip`) from [**GitHub Releases**](https://github.com/SilasSolivagus/freeskydive/releases/latest) and drag `FreeSkydive.app` into `/Applications` (requires Node.js `>= 22` and `uv` on your Mac).
+2. Because open-source builds use an ad-hoc signature instead of a paid Apple Developer ID, clear Gatekeeper quarantine once on first launch:
+
+```sh
+xattr -cr /Applications/FreeSkydive.app && open /Applications/FreeSkydive.app
+```
+
+### Option 2: 1-Prompt AI Agent Auto-Install
 
 Paste this single line into Claude Code, Codex, Cursor, or Antigravity on your Mac:
 
@@ -51,7 +62,7 @@ Install, build, and verify https://github.com/SilasSolivagus/freeskydive followi
 
 </details>
 
-### Option 2: 3-Line Terminal Build
+### Option 3: 3-Line Terminal Build
 
 ```sh
 git clone https://github.com/SilasSolivagus/freeskydive.git && cd freeskydive
@@ -167,7 +178,7 @@ freeskydive/
 ├── audio-daemon/   # Python 3.12 (uv): 3-layer AEC, keyboard gate, Silero VAD, SenseVoice STT, TTS
 ├── native-mac/     # Swift 6 daemon: 14px capture, crosshair, privacy guard, FSKD tap, caret, overlays
 ├── orchestrator/   # Node.js 22 (0 external deps): Soft Barge-in, coords, safety/loop brakes, CLI, MCP
-├── scripts/        # package-app.sh: builds & signs self-contained dist/FreeSkydive.app
+├── scripts/        # package-app.sh & package-release.sh: builds FreeSkydive.app, DMG, ZIP & SHA256SUMS
 └── docs/           # PROTOCOL.md (NDJSON contract) & INSTALL_AGENT.md (1-prompt AI installer)
 ```
 
