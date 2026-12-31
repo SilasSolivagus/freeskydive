@@ -13,8 +13,8 @@ permissions:
 
 jobs:
   macos-verify-and-package:
-    name: macOS 14 (Apple Silicon) · Tests & App Bundle
-    runs-on: macos-14
+    name: macOS (Apple Silicon) · Tests & App Bundle
+    runs-on: macos-latest
     timeout-minutes: 20
 
     steps:
